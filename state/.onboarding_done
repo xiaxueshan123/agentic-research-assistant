@@ -1,0 +1,9 @@
+onboarding_done_at=2026-04-27T17:27:02Z
+mode=non-interactive
+python=/usr/bin/python3
+torch=2.5.0a0+e000cf0ad9.nv24.10
+cuda_available=True
+data_root=./data
+wandb_enabled=1
+git_enabled=1
+git_autopush_enabled=1
