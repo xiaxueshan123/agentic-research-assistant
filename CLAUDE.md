@@ -59,6 +59,10 @@ Reference: cell A is the floor. Anything in cells B-F should beat this.
      you're correcting a mistake; the agent reads back its own past notes
      to build context for the next iteration. -->
 
+### Iteration 001 — Cell B 60-ep run died at epoch 3, infrastructure bug
+
+The full Cell B run launched at 17:39 logged 4 epochs (final ep 3 test_acc=0.5956 — healthy slope, on pace for ≥0.94 by epoch 60) and then the training process died silently at ~17:41 without writing a new `final.pth`, without touching its 0-byte `best.pth`, and without flushing wandb (the `.wandb` file is 7 bytes). The driver did not notice and waited until 17:57:14 before marking the iter "completed", causing it to invoke analysis against `runs/cifar10_baseline/final.pth` — which is still **iter 000's** 1-epoch checkpoint (mtime 17:28). Net: Cell B has no real number; my viz for iter 001 is a duplicate of iter 000's; verdict is **Bug**, not Failure or Noise. Lessons: (1) the launcher needs to fail loudly when the trainer exits non-zero or when `final.pth` mtime didn't move past iter-start — silent dead trainers must not be marked "completed"; (2) before trusting a `final.pth`-derived metric in any future iter, sanity-check that the file's mtime is later than that iter's `started_at`; (3) GPU 0 was contended around the iter-001 window (driver log shows `No GPU with free mem` warnings at 17:52 / 17:56) — a possible OOM/kill cause to investigate. Re-run Cell B at the next tick with the same YAML; the partial 4-epoch trajectory was on track, so this is an env issue, not a config issue.
+
 ---
 
 ## Operating rules per iteration (framework-supplied; keep as-is)
